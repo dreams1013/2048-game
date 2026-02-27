@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048 游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .score-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .score-box {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-box span {
+            display: block;
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+
+        .score-box strong {
+            font-size: 1.5em;
+        }
+
+        .game-board {
+            background: #bbada0;
+            border-radius: 10px;
+            padding: 10px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            grid-template-rows: repeat(4, 100px);
+            gap: 10px;
+        }
+
+        .grid-cell {
+            background: rgba(238, 228, 218, 0.35);
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #776e65;
+            transition: all 0.15s ease;
+        }
+
+        .grid-cell[data-value="2"] { background: #eee4da; color: #776e65; }
+        .grid-cell[data-value="4"] { background: #ede0c8; color: #776e65; }
+        .grid-cell[data-value="8"] { background: #f2b179; color: #f9f6f2; }
+        .grid-cell[data-value="16"] { background: #f59563; color: #f9f6f2; }
+        .grid-cell[data-value="32"] { background: #f67c5f; color: #f9f6f2; }
+        .grid-cell[data-value="64"] { background: #f65e3b; color: #f9f6f2; }
+        .grid-cell[data-value="128"] { background: #edcf72; color: #f9f6f2; font-size: 1.8em; }
+        .grid-cell[data-value="256"] { background: #edcc61; color: #f9f6f2; font-size: 1.8em; }
+        .grid-cell[data-value="512"] { background: #edc850; color: #f9f6f2; font-size: 1.8em; }
+        .grid-cell[data-value="1024"] { background: #edc53f; color: #f9f6f2; font-size: 1.5em; }
+        .grid-cell[data-value="2048"] { background: #edc22e; color: #f9f6f2; font-size: 1.5em; box-shadow: 0 0 20px rgba(237, 194, 46, 0.5); }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        button {
+            background: #8f7a66;
+            color: #f9f6f2;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #9f8a76;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .instructions {
+            color: white;
+            margin-top: 20px;
+            opacity: 0.9;
+        }
+
+        .instructions p {
+            margin: 5px 0;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over.show {
+            display: flex;
+        }
+
+        .game-over-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .game-over-content h2 {
+            color: #776e65;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .grid-container {
+                grid-template-columns: repeat(4, 70px);
+                grid-template-rows: repeat(4, 70px);
+                gap: 8px;
+            }
+            .grid-cell {
+                font-size: 1.5em;
+            }
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>2048</h1>
+        
+        <div class="score-container">
+            <div class="score-box">
+                <span>得分</span>
+                <strong id="score">0</strong>
+            </div>
+            <div class="score-box">
+                <span>最高分</span>
+                <strong id="best-score">0</strong>
+            </div>
+        </div>
+
+        <div class="game-board">
+            <div class="grid-container" id="grid">
+                <!-- Grid cells will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="controls">
+            <button onclick="newGame()">新游戏</button>
+            <button onclick="undoMove()">撤销</button>
+        </div>
+
+        <div class="instructions">
+            <p>使用方向键 ↑ ↓ ← → 或 WASD 移动方块</p>
+            <p>相同数字的方块相撞时会合并</p>
+            <p>目标是得到 2048！</p>
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <h2 id="gameOverText">游戏结束！</h2>
+            <p>最终得分: <span id="finalScore">0</span></p>
+            <button onclick="newGame()">再玩一次</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
