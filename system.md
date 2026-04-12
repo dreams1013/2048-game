@@ -1,3 +1,5 @@
+
+```mermaid
 graph TB
     %% ========== 用户层 ==========
     subgraph Users["用户层"]
@@ -55,30 +57,32 @@ graph TB
     end
 
     %% ========== 数据流向 ==========
-    %% BA 登录
+
+    %% BA 用户登录流程
     BA -->|"企业微信OAuth"| WAF
     WAF --> Auth
     Auth -->|"获取用户信息"| WxAPI
     Auth -->|"缓存Token"| REDIS
     Auth --> UserMgmt
 
-    %% AC 登录
+    %% AC 主管登录
     AC -->|"企业微信OAuth"| WAF
     WAF --> Auth
 
-    %% BO 登录
+    %% Back Office 登录
     BO -->|"邮箱+密码+验证码<br/>HTTPS"| WAF
     WAF --> Auth
     Auth -->|"发送验证码"| SMS
 
-    %% BA 数据录入
+
+    %% BA 数据录入流程
     BA -->|"数据录入<br/>HTTPS"| WAF
     WAF --> DataReport
     DataReport -->|"写入"| PG
     DataReport -->|"提交审批"| Flowable
     Flowable --> TaskMgmt
 
-    %% AC 审批
+    %% AC 数据审批流程
     AC -->|"审批请求"| WAF
     WAF --> DataAudit
     DataAudit -->|"调用审批"| Flowable
@@ -91,23 +95,23 @@ graph TB
     WarningSvc -->|"推送预警"| NotifySvc
     NotifySvc -->|"企业微信通知"| WxAPI
 
-    %% 报表查询
+    %% 报表服务
     BO -->|"报表查询"| WAF
     WAF --> ReportSvc
     ReportSvc -->|"读取数据"| PG
     ReportSvc -->|"缓存报表"| REDIS
 
-    %% 主数据
+    %% 主数据管理
     BO -->|"主数据维护"| WAF
     WAF --> MasterData
     MasterData --> PG
 
-    %% 商场管理
+    %% 商场信息管理
     BO -->|"商场管理"| WAF
     WAF --> MallMgmt
     MallMgmt --> PG
 
-    %% ========== 样式（完全对齐参考图风格） ==========
+    %% 样式设置
     style Users fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
     style Security fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
     style Services fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
@@ -118,3 +122,4 @@ graph TB
     style InfraSvc fill:#c8e6c9,stroke:#388e3c
     style BPMSvc fill:#ffe0b2,stroke:#f57c00
     style ELCSvc fill:#d1c4e9,stroke:#512da8
+```
